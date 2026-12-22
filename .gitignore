@@ -1,0 +1,30 @@
+# Recordings & local media
+recordings/
+*.mp4
+*.mkv
+*.mov
+*.webm
+*.m4a
+*.parts.txt
+gdrive_queue.json
+
+# Bundled third-party binaries (downloaded automatically by Install_and_Setup.bat)
+scrcpy/
+scrcpy-win64-*/
+rclone/
+rclone-*/
+bin/
+
+# Python & PyInstaller build artifacts
+__pycache__/
+*.py[cod]
+build/
+dist/
+*.spec
+JobertRec.exe
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
