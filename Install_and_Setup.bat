@@ -8,32 +8,38 @@ echo   JobertRec — Easy Installer ^& Setup (Windows 10/11)
 echo ================================================================
 echo.
 
-:: ---- Step 1: Check Python 3 ----
-echo [1/4] Checking Python 3...
-where python >nul 2>nul
-if %errorlevel% neq 0 (
-    echo       Python not found. Attempting automatic install via winget...
-    where winget >nul 2>nul
-    if !errorlevel! equ 0 (
-        winget install -e --id Python.Python.3.12 --accept-package-agreements --accept-source-agreements
-        if !errorlevel! neq 0 (
-            echo [WARN] Could not auto-install Python. Please install Python 3 from https://www.python.org/downloads/
-            echo        Make sure to tick "Add Python to PATH" during installation.
+:: ---- Step 1: Check Standalone EXE or Python 3 ----
+set "USE_EXE=0"
+if exist "%~dp0JobertRec.exe" (
+    set "USE_EXE=1"
+    echo [1/4] Standalone JobertRec.exe detected ^(no Python needed!^)
+) else (
+    echo [1/4] Checking Python 3...
+    where python >nul 2>nul
+    if !errorlevel! neq 0 (
+        echo       Python not found. Attempting automatic install via winget...
+        where winget >nul 2>nul
+        if !errorlevel! equ 0 (
+            winget install -e --id Python.Python.3.12 --accept-package-agreements --accept-source-agreements
+            if !errorlevel! neq 0 (
+                echo [WARN] Could not auto-install Python. Please install Python 3 from https://www.python.org/downloads/
+                echo        Make sure to tick "Add Python to PATH" during installation.
+                pause
+                exit /b 1
+            )
+            echo       Python installed! Please close and re-run Install_and_Setup.bat so PATH refreshes.
+            pause
+            exit /b 0
+        ) else (
+            echo [ERROR] Python 3 is required. Download it from https://www.python.org/downloads/
+            echo         Make sure to tick "Add Python to PATH" during installation.
+            start "" "https://www.python.org/downloads/"
             pause
             exit /b 1
         )
-        echo       Python installed! Please close and re-run Install_and_Setup.bat so PATH refreshes.
-        pause
-        exit /b 0
     ) else (
-        echo [ERROR] Python 3 is required. Download it from https://www.python.org/downloads/
-        echo         Make sure to tick "Add Python to PATH" during installation.
-        start "" "https://www.python.org/downloads/"
-        pause
-        exit /b 1
+        for /f "delims=" %%V in ('python --version 2^>^&1') do echo       OK: %%V
     )
-) else (
-    for /f "delims=" %%V in ('python --version 2^>^&1') do echo       OK: %%V
 )
 
 :: ---- Step 2: Check / Download scrcpy (includes adb) ----
@@ -97,10 +103,23 @@ if %errorlevel% equ 0 (
     )
 )
 
-:: ---- Step 4: Create Desktop Shortcut ----
+:: ---- Step 4: Create Desktop Shortcut (pure PowerShell — works without Python!) ----
 echo.
 echo [4/4] Creating Desktop shortcut...
-python -c "from pathlib import Path; from recorder_core import create_desktop_shortcut; ok, msg = create_desktop_shortcut(Path.cwd(), 'JobertRec'); print('      ' + msg)"
+if "!USE_EXE!"=="1" (
+    set "SC_TARGET=%~dp0JobertRec.exe"
+) else (
+    set "SC_TARGET=%~dp0Launch_GUI.bat"
+)
+powershell -NoProfile -ExecutionPolicy Bypass -Command ^
+    "$ws = New-Object -ComObject WScript.Shell; " ^
+    "$lnk = Join-Path ([Environment]::GetFolderPath('Desktop')) 'JobertRec.lnk'; " ^
+    "$sc = $ws.CreateShortcut($lnk); " ^
+    "$sc.TargetPath = '!SC_TARGET!'; " ^
+    "$sc.WorkingDirectory = '%~dp0'; " ^
+    "$sc.Description = 'JobertRec — Android Screen & Audio Recorder'; " ^
+    "$sc.Save(); " ^
+    "Write-Host ('      Desktop shortcut created: ' + $lnk)"
 
 echo.
 echo ================================================================
@@ -117,6 +136,10 @@ echo.
 set /p "LAUNCH_NOW=Launch JobertRec now? (Y/N, default Y): "
 if /i "!LAUNCH_NOW!"=="" set "LAUNCH_NOW=Y"
 if /i "!LAUNCH_NOW!"=="Y" (
-    call "%~dp0Launch_GUI.bat"
+    if "!USE_EXE!"=="1" (
+        start "" "%~dp0JobertRec.exe"
+    ) else (
+        call "%~dp0Launch_GUI.bat"
+    )
 )
 exit /b 0

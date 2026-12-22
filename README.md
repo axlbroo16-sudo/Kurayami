@@ -4,15 +4,25 @@ Record your Android phone screen **and internal game audio** straight to your Wi
 
 ---
 
-## 1-Click Easy Install (Windows 10/11)
+## 1-Click Download & Setup (No Python Needed!)
 
-1. Click **Code → Download ZIP** (or `git clone`) and extract the folder anywhere (e.g. `Desktop\JobertRec`).
-2. Double-click **`Install_and_Setup.bat`**.
-   - Checks / installs **Python 3** (standard library only — no `pip install` needed!).
-   - Automatically downloads the latest **`scrcpy` + `adb`** from GitHub into `scrcpy/`.
-   - Checks / offers to install **FFmpeg** (for MP4 conversion, fast trimming & optional 1080p upscale).
+1. Go to [**Releases → Latest**](https://github.com/axlbroo16-sudo/JobertRec/releases/latest) and download **`JobertRec-Windows-vX.Y.Z.zip`**.
+2. Extract the ZIP anywhere (e.g. `Desktop\JobertRec`).
+3. Double-click **`Install_and_Setup.bat`** once:
+   - Detects the bundled **`JobertRec.exe`** (zero Python required!) and bundled **`scrcpy` + `adb`**.
+   - Checks / offers to install **FFmpeg** (for MP4 conversion, lossless trimming & optional 1080p upscale).
    - Creates a **JobertRec Desktop Shortcut**.
    - *(Optional)* Links **Google Drive** via `rclone`.
+4. Launch **JobertRec** from your Desktop shortcut (or `JobertRec.exe`) and record!
+
+<details>
+<summary>Run from source instead (developers)</summary>
+
+1. Clone this repo or click **Code → Download ZIP**.
+2. Double-click **`Install_and_Setup.bat`** (auto-checks Python 3, downloads `scrcpy` + `adb`, offers FFmpeg, and creates a Desktop shortcut).
+3. Run `Launch_GUI.bat`.
+
+</details>
 
 ---
 

@@ -1,0 +1,93 @@
+name: Build & Publish Windows Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v1.0.0)"
+        required: true
+        default: "v1.0.0"
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows-release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install PyInstaller
+        run: python -m pip install --upgrade pip pyinstaller
+
+      - name: Run unit tests
+        run: python -m unittest -v test_recorder_core.py
+
+      - name: Build standalone JobertRec.exe
+        shell: pwsh
+        run: |
+          python -m PyInstaller --noconfirm --onefile --windowed --name JobertRec --distpath dist gui_recorder.py
+          if (-not (Test-Path "dist/JobertRec.exe")) {
+            throw "JobertRec.exe was not produced."
+          }
+
+      - name: Bundle scrcpy + adb (latest release)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $stage = "release_pkg/JobertRec"
+          New-Item -ItemType Directory -Force -Path $stage | Out-Null
+
+          Copy-Item "dist/JobertRec.exe" "$stage/"
+          Copy-Item "presets.json" "$stage/"
+          Copy-Item "Install_and_Setup.bat" "$stage/"
+          Copy-Item "Setup_GDrive.bat" "$stage/"
+          Copy-Item "README.md" "$stage/"
+
+          [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+          $headers = @{ "User-Agent" = "JobertRec-Release-Builder" }
+          $rel = Invoke-RestMethod -Uri "https://api.github.com/repos/Genymobile/scrcpy/releases/latest" -Headers $headers
+          $asset = $rel.assets | Where-Object { $_.name -match 'win64.*\.zip$' } | Select-Object -First 1
+          if (-not $asset) { throw "Could not locate scrcpy-win64 zip." }
+
+          Write-Host "Downloading $($asset.name)..."
+          Invoke-WebRequest -Uri $asset.browser_download_url -OutFile "scrcpy-win64.zip"
+          Expand-Archive -Path "scrcpy-win64.zip" -DestinationPath "scrcpy_tmp" -Force
+          $inner = Get-ChildItem "scrcpy_tmp" -Directory | Select-Object -First 1
+          Move-Item $inner.FullName "$stage/scrcpy"
+          Remove-Item "scrcpy-win64.zip", "scrcpy_tmp" -Recurse -Force
+
+          $tag = if ("${{ github.event.inputs.tag }}" -ne "") { "${{ github.event.inputs.tag }}" } else { "${{ github.ref_name }}" }
+          $zipName = "JobertRec-Windows-$tag.zip"
+          Compress-Archive -Path $stage -DestinationPath $zipName -Force
+          Write-Host "Created $zipName"
+          "ZIP_NAME=$zipName" | Out-File -FilePath $env:GITHUB_ENV -Append
+          "REL_TAG=$tag" | Out-File -FilePath $env:GITHUB_ENV -Append
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.REL_TAG }}
+          name: "JobertRec ${{ env.REL_TAG }} (Windows Ready-to-Run)"
+          generate_release_notes: true
+          body: |
+            ## Easy Download & Setup (No Python Needed!)
+            1. Download **`${{ env.ZIP_NAME }}`** below and extract it anywhere.
+            2. Double-click **`Install_and_Setup.bat`** once (checks/installs FFmpeg + creates a Desktop shortcut + optional Google Drive link).
+            3. Launch **`JobertRec.exe`** (or the Desktop shortcut), plug in your Android phone with USB Debugging ON, and record!
+
+            ### Included Inside This ZIP
+            - `JobertRec.exe` (standalone desktop app — zero Python needed)
+            - `scrcpy/` + `adb.exe` (latest Windows build bundled)
+            - `presets.json` (tuned High Quality & Cool Wireless presets, `auto` Opus->AAC game sound)
+            - `Install_and_Setup.bat` & `Setup_GDrive.bat`
+          files: ${{ env.ZIP_NAME }}
