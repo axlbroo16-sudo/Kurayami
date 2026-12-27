@@ -7,9 +7,10 @@ if %errorlevel% neq 0 (
     echo Installing PyInstaller...
     python -m pip install --upgrade pyinstaller
 )
+python -m pip install --quiet --upgrade customtkinter
 echo.
 echo Building Kurayami.exe (windowed, no console popup)...
-python -m PyInstaller --noconfirm --onefile --windowed --name Kurayami --icon "assets\kurayami.ico" --add-data "assets;assets" --distpath "%~dp0" gui_recorder.py
+python -m PyInstaller --noconfirm --onefile --windowed --name Kurayami --icon "assets\kurayami.ico" --add-data "assets;assets" --collect-all customtkinter --distpath "%~dp0" gui_recorder.py
 if exist "%~dp0Kurayami.exe" (
     echo.
     echo SUCCESS! Created: "%~dp0Kurayami.exe"

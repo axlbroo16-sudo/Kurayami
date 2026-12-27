@@ -39,6 +39,11 @@ if exist "%~dp0Kurayami.exe" (
         )
     ) else (
         for /f "delims=" %%V in ('python --version 2^>^&1') do echo       OK: %%V
+        python -c "import customtkinter" >nul 2>nul
+        if !errorlevel! neq 0 (
+            echo       Installing CustomTkinter UI library...
+            python -m pip install customtkinter
+        )
     )
 )
 

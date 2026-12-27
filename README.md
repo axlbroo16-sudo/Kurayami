@@ -4,7 +4,7 @@
 
 # Kurayami — Easy Android Screen & Audio Recorder for Windows
 
-Record your Android phone screen **and internal game audio** straight to your Windows PC over USB or Wi-Fi—with zero bloat, zero pip dependencies, crash-safe `.mkv` recording, and a built-in Lossless Trimmer.
+Record your Android phone screen **and internal game audio** straight to your Windows PC over USB or Wi-Fi—with zero bloat, crash-safe `.mkv` recording, and a built-in Lossless Trimmer.
 
 ---
 
@@ -23,7 +23,7 @@ Record your Android phone screen **and internal game audio** straight to your Wi
 <summary>Run from source instead (developers)</summary>
 
 1. Clone this repo or click **Code → Download ZIP**.
-2. Double-click **`Install_and_Setup.bat`** (auto-checks Python 3, downloads `scrcpy` + `adb`, offers FFmpeg, and creates a Desktop shortcut).
+2. Double-click **`Install_and_Setup.bat`** (auto-checks Python 3, installs `customtkinter`, downloads `scrcpy` + `adb`, offers FFmpeg, and creates a Desktop shortcut).
 3. Run `Launch_GUI.bat`.
 
 </details>
@@ -80,4 +80,4 @@ Record your Android phone screen **and internal game audio** straight to your Wi
 
 ## License
 
-Free for personal use. Built on top of [scrcpy](https://github.com/Genymobile/scrcpy), [FFmpeg](https://ffmpeg.org/), and optional [rclone](https://rclone.org/).
+Free for personal use. Built on top of [scrcpy](https://github.com/Genymobile/scrcpy), [CustomTkinter](https://github.com/TomSchimansky/CustomTkinter), [FFmpeg](https://ffmpeg.org/), and optional [rclone](https://rclone.org/).

@@ -26,8 +26,8 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install PyInstaller
-        run: python -m pip install --upgrade pip pyinstaller
+      - name: Install PyInstaller and CustomTkinter
+        run: python -m pip install --upgrade pip pyinstaller customtkinter pillow
 
       - name: Run unit tests
         run: python -m unittest -v test_recorder_core.py
@@ -35,7 +35,7 @@ jobs:
       - name: Build standalone Kurayami.exe
         shell: pwsh
         run: |
-          python -m PyInstaller --noconfirm --onefile --windowed --name Kurayami --icon "assets\kurayami.ico" --add-data "assets;assets" --distpath dist gui_recorder.py
+          python -m PyInstaller --noconfirm --onefile --windowed --name Kurayami --icon "assets\kurayami.ico" --add-data "assets;assets" --collect-all customtkinter --distpath dist gui_recorder.py
           if (-not (Test-Path "dist/Kurayami.exe")) {
             throw "Kurayami.exe was not produced."
           }
