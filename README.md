@@ -1,4 +1,8 @@
-# JobertRec — Easy Android Screen & Audio Recorder for Windows
+<p align="left">
+  <img src="assets/kurayamirec.png" alt="KurayamiRec Icon" width="72" />
+</p>
+
+# KurayamiRec — Easy Android Screen & Audio Recorder for Windows
 
 Record your Android phone screen **and internal game audio** straight to your Windows PC over USB or Wi-Fi—with zero bloat, zero pip dependencies, crash-safe `.mkv` recording, and a built-in Lossless Trimmer.
 
@@ -6,14 +10,14 @@ Record your Android phone screen **and internal game audio** straight to your Wi
 
 ## 1-Click Download & Setup (No Python Needed!)
 
-1. Go to [**Releases → Latest**](https://github.com/axlbroo16-sudo/JobertRec/releases/latest) and download **`JobertRec-Windows-vX.Y.Z.zip`**.
-2. Extract the ZIP anywhere (e.g. `Desktop\JobertRec`).
+1. Go to [**Releases → Latest**](https://github.com/axlbroo16-sudo/KurayamiRec/releases/latest) and download **`KurayamiRec-Windows-vX.Y.Z.zip`**.
+2. Extract the ZIP anywhere (e.g. `Desktop\KurayamiRec`).
 3. Double-click **`Install_and_Setup.bat`** once:
-   - Detects the bundled **`JobertRec.exe`** (zero Python required!) and bundled **`scrcpy` + `adb`**.
+   - Detects the bundled **`KurayamiRec.exe`** (zero Python required!) and bundled **`scrcpy` + `adb`**.
    - Checks / offers to install **FFmpeg** (for MP4 conversion, lossless trimming & optional 1080p upscale).
-   - Creates a **JobertRec Desktop Shortcut**.
+   - Creates a **KurayamiRec Desktop Shortcut**.
    - *(Optional)* Links **Google Drive** via `rclone`.
-4. Launch **JobertRec** from your Desktop shortcut (or `JobertRec.exe`) and record!
+4. Launch **KurayamiRec** from your Desktop shortcut (or `KurayamiRec.exe`) and record!
 
 <details>
 <summary>Run from source instead (developers)</summary>
@@ -62,13 +66,13 @@ Record your Android phone screen **and internal game audio** straight to your Wi
 | `Install_and_Setup.bat` | 1-click installer & setup |
 | `Record_Menu.bat` | Zero-bloat CLI preset menu |
 | `Setup_GDrive.bat` | Optional one-time Google Drive link |
-| `Build_EXE.bat` | Optional standalone `JobertRec.exe` builder |
+| `Build_EXE.bat` | Optional standalone `KurayamiRec.exe` builder |
 
 ---
 
 ## Troubleshooting
 
-- **No audio in recording:** Make sure **Record Game Sound** is checked, keep **Audio Codec** on `auto`, turn your phone's media volume up, and play game/media audio before recording. JobertRec displays **`· Audio OK`** or **`· NO AUDIO!`** on the status bar when each clip finishes.
+- **No audio in recording:** Make sure **Record Game Sound** is checked, keep **Audio Codec** on `auto`, turn your phone's media volume up, and play game/media audio before recording. KurayamiRec displays **`· Audio OK`** or **`· NO AUDIO!`** on the status bar when each clip finishes.
 - **Wireless won't connect:** Plug in USB once, click **`Wireless / Connect ▾` → Auto Connect Wireless (No IP Needed)**, and unplug once the badge turns green.
 - **Phone gets warm on long sessions:** Switch to the **Cool / Wireless (`-m 1280`)** preset.
 

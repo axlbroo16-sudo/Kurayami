@@ -1,4 +1,4 @@
-"""Automated unit & real-FFmpeg integration tests for JobertRec v3.2 (LosslessCut Studio Edition)."""
+"""Automated unit & real-FFmpeg integration tests for KurayamiRec v3.3 (Monochrome Studio Console)."""
 
 from pathlib import Path
 import subprocess
@@ -19,6 +19,7 @@ from recorder_core import (
     export_cut_segments,
     extract_preview_frame_png,
     extract_waveform_png,
+    find_asset,
     find_binary,
     flush_gdrive_queue,
     format_timestamp,
@@ -41,7 +42,7 @@ from recorder_core import (
 )
 
 
-class TestJobertRecV32(unittest.TestCase):
+class TestKurayamiRecV33(unittest.TestCase):
     def test_low_lag_gaming_optimization_mode(self):
         cfg = RecordingConfig(
             max_size=0,
@@ -172,11 +173,28 @@ class TestJobertRecV32(unittest.TestCase):
             self.assertTrue(any(s.stream_type == "Video" for s in streams))
             self.assertTrue(any(s.stream_type == "Audio" for s in streams))
 
-            # 2. Waveform PNG generation
+            # 2. Waveform PNG generation (default backward-compatible, custom monochrome color, invalid fallback)
             wave_png = td / "wave.png"
             wp, werr = extract_waveform_png(clip1, width=480, height=54, out_png=wave_png, ffmpeg_bin=ffmpeg_bin)
             self.assertIsNone(werr)
             self.assertTrue(wp is not None and wave_png.is_file() and wave_png.stat().st_size > 100)
+            self.assertTrue(wave_png.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"))
+
+            wave_custom_png = td / "wave_custom.png"
+            wp2, werr2 = extract_waveform_png(
+                clip1, width=480, height=54, out_png=wave_custom_png, ffmpeg_bin=ffmpeg_bin, color="#a1a1aa"
+            )
+            self.assertIsNone(werr2)
+            self.assertTrue(wp2 is not None and wave_custom_png.is_file() and wave_custom_png.stat().st_size > 100)
+            self.assertTrue(wave_custom_png.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"))
+
+            wave_fallback_png = td / "wave_fallback.png"
+            wp3, werr3 = extract_waveform_png(
+                clip1, width=480, height=54, out_png=wave_fallback_png, ffmpeg_bin=ffmpeg_bin, color=";bad"
+            )
+            self.assertIsNone(werr3)
+            self.assertTrue(wp3 is not None and wave_fallback_png.is_file() and wave_fallback_png.stat().st_size > 100)
+            self.assertTrue(wave_fallback_png.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"))
 
             # 3. Preview frame PNG extraction
             prev_png = td / "prev.png"
@@ -283,17 +301,17 @@ class TestJobertRecV32(unittest.TestCase):
                 fake_rclone.write_text("\n".join(script_lines) + "\n", encoding="utf-8")
                 fake_rclone.chmod(fake_rclone.stat().st_mode | stat.S_IEXEC)
 
-            ok, msg = check_gdrive_status("gdrive:JobertRec", rclone_bin=str(fake_rclone))
+            ok, msg = check_gdrive_status("gdrive:KurayamiRec", rclone_bin=str(fake_rclone))
             self.assertTrue(ok, msg)
             self.assertIn("gdrive:", msg)
 
-            ok_url, url = get_gdrive_folder_url("gdrive:JobertRec", rclone_bin=str(fake_rclone))
+            ok_url, url = get_gdrive_folder_url("gdrive:KurayamiRec", rclone_bin=str(fake_rclone))
             self.assertTrue(ok_url)
             self.assertEqual(url, "https://drive.google.com/drive/folders/1AbCDefGhIjKlMnOpQrStUvWxYz")
 
             clip1 = td_path / "clip1.mp4"
             clip1.write_bytes(b"fake-mp4-data")
-            ok_move, move_msg = move_to_gdrive(clip1, "gdrive:JobertRec", rclone_bin=str(fake_rclone))
+            ok_move, move_msg = move_to_gdrive(clip1, "gdrive:KurayamiRec", rclone_bin=str(fake_rclone))
             self.assertTrue(ok_move, move_msg)
             self.assertFalse(clip1.exists())
             self.assertIn("https://drive.google.com/drive/folders/1AbCDefGhIjKlMnOpQrStUvWxYz", move_msg)
@@ -302,7 +320,7 @@ class TestJobertRecV32(unittest.TestCase):
             rec_dir.mkdir()
             (rec_dir / "a.mp4").write_bytes(b"1234")
             (rec_dir / "b.mkv").write_bytes(b"5678")
-            ok_up, up_msg = upload_pending_recordings(rec_dir, "gdrive:JobertRec", rclone_bin=str(fake_rclone))
+            ok_up, up_msg = upload_pending_recordings(rec_dir, "gdrive:KurayamiRec", rclone_bin=str(fake_rclone))
             self.assertTrue(ok_up, up_msg)
             self.assertIn("Uploaded all 2 clip(s)", up_msg)
             self.assertIn("https://drive.google.com/drive/folders/1AbCDefGhIjKlMnOpQrStUvWxYz", up_msg)
@@ -311,12 +329,19 @@ class TestJobertRecV32(unittest.TestCase):
             q_file = td_path / GDRIVE_QUEUE_FILENAME
             c_q = td_path / "queued.mp4"
             c_q.write_bytes(b"queued-clip")
-            self.assertEqual(enqueue_gdrive_file(q_file, c_q, "gdrive:JobertRec", reason="offline hotspot"), 1)
+            self.assertEqual(enqueue_gdrive_file(q_file, c_q, "gdrive:KurayamiRec", reason="offline hotspot"), 1)
             self.assertEqual(len(load_gdrive_queue(q_file)), 1)
             up_q, rem_q, q_msg = flush_gdrive_queue(q_file, rclone_bin=str(fake_rclone))
             self.assertEqual(up_q, 1, q_msg)
             self.assertEqual(rem_q, 0, q_msg)
             self.assertFalse(c_q.exists())
+
+    def test_bundled_kurayamirec_icons_exist(self):
+        for rel in ("assets/kurayamirec.ico", "assets/kurayamirec.png", "assets/kurayamirec_24.png"):
+            p = find_asset(rel)
+            self.assertIsNotNone(p, f"Missing icon asset: {rel}")
+            assert p is not None
+            self.assertGreater(p.stat().st_size, 0, f"Empty icon asset: {rel}")
 
     def test_tuned_landscape_presets_and_low_lag_record_only(self):
         data = load_presets()
