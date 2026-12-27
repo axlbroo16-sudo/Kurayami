@@ -1,4 +1,4 @@
-"""Automated unit & real-FFmpeg integration tests for KurayamiRec v3.3 (Monochrome Studio Console)."""
+"""Automated unit & real-FFmpeg integration tests for Kurayami v3.3 (Monochrome Studio Console)."""
 
 from pathlib import Path
 import subprocess
@@ -42,7 +42,7 @@ from recorder_core import (
 )
 
 
-class TestKurayamiRecV33(unittest.TestCase):
+class TestKurayamiV33(unittest.TestCase):
     def test_low_lag_gaming_optimization_mode(self):
         cfg = RecordingConfig(
             max_size=0,
@@ -301,17 +301,17 @@ class TestKurayamiRecV33(unittest.TestCase):
                 fake_rclone.write_text("\n".join(script_lines) + "\n", encoding="utf-8")
                 fake_rclone.chmod(fake_rclone.stat().st_mode | stat.S_IEXEC)
 
-            ok, msg = check_gdrive_status("gdrive:KurayamiRec", rclone_bin=str(fake_rclone))
+            ok, msg = check_gdrive_status("gdrive:Kurayami", rclone_bin=str(fake_rclone))
             self.assertTrue(ok, msg)
             self.assertIn("gdrive:", msg)
 
-            ok_url, url = get_gdrive_folder_url("gdrive:KurayamiRec", rclone_bin=str(fake_rclone))
+            ok_url, url = get_gdrive_folder_url("gdrive:Kurayami", rclone_bin=str(fake_rclone))
             self.assertTrue(ok_url)
             self.assertEqual(url, "https://drive.google.com/drive/folders/1AbCDefGhIjKlMnOpQrStUvWxYz")
 
             clip1 = td_path / "clip1.mp4"
             clip1.write_bytes(b"fake-mp4-data")
-            ok_move, move_msg = move_to_gdrive(clip1, "gdrive:KurayamiRec", rclone_bin=str(fake_rclone))
+            ok_move, move_msg = move_to_gdrive(clip1, "gdrive:Kurayami", rclone_bin=str(fake_rclone))
             self.assertTrue(ok_move, move_msg)
             self.assertFalse(clip1.exists())
             self.assertIn("https://drive.google.com/drive/folders/1AbCDefGhIjKlMnOpQrStUvWxYz", move_msg)
@@ -320,7 +320,7 @@ class TestKurayamiRecV33(unittest.TestCase):
             rec_dir.mkdir()
             (rec_dir / "a.mp4").write_bytes(b"1234")
             (rec_dir / "b.mkv").write_bytes(b"5678")
-            ok_up, up_msg = upload_pending_recordings(rec_dir, "gdrive:KurayamiRec", rclone_bin=str(fake_rclone))
+            ok_up, up_msg = upload_pending_recordings(rec_dir, "gdrive:Kurayami", rclone_bin=str(fake_rclone))
             self.assertTrue(ok_up, up_msg)
             self.assertIn("Uploaded all 2 clip(s)", up_msg)
             self.assertIn("https://drive.google.com/drive/folders/1AbCDefGhIjKlMnOpQrStUvWxYz", up_msg)
@@ -329,15 +329,15 @@ class TestKurayamiRecV33(unittest.TestCase):
             q_file = td_path / GDRIVE_QUEUE_FILENAME
             c_q = td_path / "queued.mp4"
             c_q.write_bytes(b"queued-clip")
-            self.assertEqual(enqueue_gdrive_file(q_file, c_q, "gdrive:KurayamiRec", reason="offline hotspot"), 1)
+            self.assertEqual(enqueue_gdrive_file(q_file, c_q, "gdrive:Kurayami", reason="offline hotspot"), 1)
             self.assertEqual(len(load_gdrive_queue(q_file)), 1)
             up_q, rem_q, q_msg = flush_gdrive_queue(q_file, rclone_bin=str(fake_rclone))
             self.assertEqual(up_q, 1, q_msg)
             self.assertEqual(rem_q, 0, q_msg)
             self.assertFalse(c_q.exists())
 
-    def test_bundled_kurayamirec_icons_exist(self):
-        for rel in ("assets/kurayamirec.ico", "assets/kurayamirec.png", "assets/kurayamirec_24.png"):
+    def test_bundled_kurayami_icons_exist(self):
+        for rel in ("assets/kurayami.ico", "assets/kurayami.png", "assets/kurayami_24.png"):
             p = find_asset(rel)
             self.assertIsNotNone(p, f"Missing icon asset: {rel}")
             assert p is not None

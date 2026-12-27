@@ -1,5 +1,5 @@
 @echo off
-title KurayamiRec - Preset Menu
+title Kurayami - Preset Menu
 cd /d "%~dp0"
 python cli_launcher.py
 pause

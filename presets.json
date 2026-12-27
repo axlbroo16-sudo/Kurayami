@@ -1,7 +1,7 @@
 {
   "output_dir": "recordings",
   "default_preset": "landscape_hq_usb",
-  "gdrive_remote": "gdrive:KurayamiRec",
+  "gdrive_remote": "gdrive:Kurayami",
   "saved_router_ip": "",
   "preferred_hw_encoder": "",
   "show_startup_guide": true,
@@ -36,7 +36,7 @@
       "turn_screen_off": false,
       "stay_awake": true,
       "gdrive_auto_move": false,
-      "gdrive_remote": "gdrive:KurayamiRec"
+      "gdrive_remote": "gdrive:Kurayami"
     },
     "landscape_cool_wireless": {
       "label": "Cool / Wireless (Galaxy A16 5G - CBR)",
@@ -66,7 +66,7 @@
       "turn_screen_off": false,
       "stay_awake": true,
       "gdrive_auto_move": false,
-      "gdrive_remote": "gdrive:KurayamiRec"
+      "gdrive_remote": "gdrive:Kurayami"
     },
     "landscape_low_lag": {
       "label": "Landscape Low-Lag Gaming (Zero Touch Delay)",
@@ -92,7 +92,7 @@
       "turn_screen_off": false,
       "stay_awake": true,
       "gdrive_auto_move": false,
-      "gdrive_remote": "gdrive:KurayamiRec"
+      "gdrive_remote": "gdrive:Kurayami"
     },
     "landscape_ultra_light_upscale": {
       "label": "Ultra-Light 3D (1600px -> Auto-Upscale 1080p)",
@@ -118,7 +118,7 @@
       "turn_screen_off": false,
       "stay_awake": true,
       "gdrive_auto_move": false,
-      "gdrive_remote": "gdrive:KurayamiRec"
+      "gdrive_remote": "gdrive:Kurayami"
     },
     "landscape_gdrive_zero_disk": {
       "label": "Landscape Low-Lag -> Google Drive (0 MB on PC)",
@@ -144,7 +144,7 @@
       "turn_screen_off": false,
       "stay_awake": true,
       "gdrive_auto_move": true,
-      "gdrive_remote": "gdrive:KurayamiRec"
+      "gdrive_remote": "gdrive:Kurayami"
     },
     "landscape_max_h264": {
       "label": "Landscape Crisp H.264 (Manual / Max Quality)",
@@ -170,7 +170,7 @@
       "turn_screen_off": false,
       "stay_awake": true,
       "gdrive_auto_move": false,
-      "gdrive_remote": "gdrive:KurayamiRec"
+      "gdrive_remote": "gdrive:Kurayami"
     }
   },
   "ui_theme": "dark"

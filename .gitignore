@@ -21,7 +21,7 @@ __pycache__/
 build/
 dist/
 *.spec
-KurayamiRec.exe
+Kurayami.exe
 
 # Logs & OS files
 *.log

@@ -1,7 +1,7 @@
-"""Core USB/Wi-Fi phone screen-recording & LosslessCut-style visual editing engine for KurayamiRec v3.3.
+"""Core USB/Wi-Fi phone screen-recording & LosslessCut-style visual editing engine for Kurayami v3.3.
 
 Powered by ADB + scrcpy + FFmpeg/FFplay + optional rclone Google Drive auto-move.
-Shared by gui_recorder.py (Tkinter desktop app / KurayamiRec.exe) and cli_launcher.py
+Shared by gui_recorder.py (Tkinter desktop app / Kurayami.exe) and cli_launcher.py
 (zero-bloat 1-click preset / terminal launcher). Uses only the Python 3 standard library.
 """
 
@@ -29,7 +29,7 @@ try:
 except ImportError:
     winsound = None  # type: ignore
 
-# PyInstaller --onefile safe: points to the folder containing KurayamiRec.exe when frozen
+# PyInstaller --onefile safe: points to the folder containing Kurayami.exe when frozen
 if getattr(sys, "frozen", False):
     BASE_DIR = Path(sys.executable).resolve().parent
     RESOURCE_DIR = Path(getattr(sys, "_MEIPASS", BASE_DIR)).resolve()
@@ -118,7 +118,7 @@ class RecordingConfig:
     turn_screen_off: bool = False
     stay_awake: bool = True
     gdrive_auto_move: bool = False
-    gdrive_remote: str = "gdrive:KurayamiRec"
+    gdrive_remote: str = "gdrive:Kurayami"
     device_serial: str = ""
 
     def validate(self) -> None:
@@ -218,18 +218,18 @@ def find_binary(name: str, search_root: Path = BASE_DIR) -> Optional[str]:
     return None
 
 
-def create_desktop_shortcut(app_dir: Path = BASE_DIR, name: str = "KurayamiRec") -> Tuple[bool, str]:
-    """Create a Windows Desktop shortcut (.lnk) pointing to KurayamiRec.exe (or Launch_GUI.bat)."""
+def create_desktop_shortcut(app_dir: Path = BASE_DIR, name: str = "Kurayami") -> Tuple[bool, str]:
+    """Create a Windows Desktop shortcut (.lnk) pointing to Kurayami.exe (or Launch_GUI.bat)."""
     if os.name != "nt":
         return False, "Desktop shortcut creation is only supported on Windows."
 
-    exe_target = app_dir / "KurayamiRec.exe"
+    exe_target = app_dir / "Kurayami.exe"
     bat_target = app_dir / "Launch_GUI.bat"
     target = exe_target if exe_target.is_file() else bat_target
     if not target.is_file():
         return False, f"Launcher not found in {app_dir}"
 
-    ico_target = app_dir / "assets" / "kurayamirec.ico"
+    ico_target = app_dir / "assets" / "kurayami.ico"
     icon_line = ""
     if ico_target.is_file():
         icon_line = f"$sc.IconLocation = '{str(ico_target).replace(chr(39), chr(39)*2)},0'; "
@@ -243,7 +243,7 @@ def create_desktop_shortcut(app_dir: Path = BASE_DIR, name: str = "KurayamiRec")
         f"$sc.TargetPath = '{str(target).replace(chr(39), chr(39)*2)}'; "
         f"$sc.WorkingDirectory = '{str(app_dir).replace(chr(39), chr(39)*2)}'; "
         f"{icon_line}"
-        "$sc.Description = 'KurayamiRec — Android Screen & Audio Recorder'; "
+        "$sc.Description = 'Kurayami — Android Screen & Audio Recorder'; "
         "$sc.Save(); "
         "Write-Output $lnk"
     )
@@ -882,7 +882,7 @@ def make_output_path(
         stamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
         return output_dir / f"{stamp}_{safe_mode}.{container}"
     stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    tag = prefix or "kurayami_rec"
+    tag = prefix or "kurayami"
     return output_dir / f"{tag}_{stamp}.{container}"
 
 
@@ -1245,7 +1245,7 @@ def extract_preview_frame_png(
     if not video_path.is_file():
         return None, "Video file not found."
 
-    target_png = out_png or (Path(tempfile.gettempdir()) / "kurayamirec_preview_frame.png")
+    target_png = out_png or (Path(tempfile.gettempdir()) / "kurayami_preview_frame.png")
     vf = _build_video_filters(
         rotate=rotate,
         crop_aspect=crop_aspect,
@@ -1297,7 +1297,7 @@ def extract_waveform_png(
     wave_color = color.strip() if isinstance(color, str) else ""
     if not re.fullmatch(r"#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?|[a-zA-Z0-9_]+", wave_color):
         wave_color = "#71717a"
-    target_png = out_png or (Path(tempfile.gettempdir()) / "kurayamirec_waveform.png")
+    target_png = out_png or (Path(tempfile.gettempdir()) / "kurayami_waveform.png")
     cmd = [
         ffmpeg_path,
         "-y",
@@ -1335,7 +1335,7 @@ def build_ffplay_preview_command(
     cmd: List[str] = [
         ffplay_bin,
         "-window_title",
-        "KurayamiRec Live Preview (Press Q or Esc to close)",
+        "Kurayami Live Preview (Press Q or Esc to close)",
         "-x",
         "760",
         "-y",
@@ -2001,14 +2001,14 @@ def upscale_to_1080p_mp4(
 
 
 def _remote_prefix(remote_dest: str) -> str:
-    dest = (remote_dest or "gdrive:KurayamiRec").strip()
+    dest = (remote_dest or "gdrive:Kurayami").strip()
     if ":" in dest:
         return dest.split(":", 1)[0] + ":"
     return "gdrive:"
 
 
 def check_gdrive_status(
-    remote_dest: str = "gdrive:KurayamiRec",
+    remote_dest: str = "gdrive:Kurayami",
     rclone_bin: Optional[str] = None,
 ) -> Tuple[bool, str]:
     """Verify rclone binary exists AND the target remote (e.g. gdrive:) is configured."""
@@ -2035,11 +2035,11 @@ def check_gdrive_status(
             False,
             f"rclone found, but remote '{prefix}' is not linked yet — click 'Setup GDrive' to sign in.",
         )
-    return True, f"Google Drive linked ({prefix} -> {remote_dest.strip() or 'gdrive:KurayamiRec'})"
+    return True, f"Google Drive linked ({prefix} -> {remote_dest.strip() or 'gdrive:Kurayami'})"
 
 
 def get_gdrive_folder_url(
-    remote_dest: str = "gdrive:KurayamiRec",
+    remote_dest: str = "gdrive:Kurayami",
     rclone_bin: Optional[str] = None,
     ensure_exists: bool = True,
 ) -> Tuple[bool, str]:
@@ -2051,7 +2051,7 @@ def get_gdrive_folder_url(
     if not ok_status:
         return False, status_msg
 
-    dest = remote_dest.strip() or "gdrive:KurayamiRec"
+    dest = remote_dest.strip() or "gdrive:Kurayami"
     creationflags = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
     if ensure_exists:
         subprocess.run(
@@ -2096,7 +2096,7 @@ def move_to_gdrive(
     if not file_path.is_file() or file_path.stat().st_size == 0:
         return False, "Recording file missing or empty; skipped Google Drive upload."
 
-    dest = remote_dest.strip() or "gdrive:KurayamiRec"
+    dest = remote_dest.strip() or "gdrive:Kurayami"
     creationflags = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
     subprocess.run(
         [rclone_path, "mkdir", dest],
@@ -2141,7 +2141,7 @@ def enqueue_gdrive_file(
         items.append(
             {
                 "path": resolved,
-                "remote": remote_dest.strip() or "gdrive:KurayamiRec",
+                "remote": remote_dest.strip() or "gdrive:Kurayami",
                 "reason": reason,
                 "queued_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
             }
@@ -2152,7 +2152,7 @@ def enqueue_gdrive_file(
 
 def flush_gdrive_queue(
     queue_path: Path,
-    default_remote: str = "gdrive:KurayamiRec",
+    default_remote: str = "gdrive:Kurayami",
     rclone_bin: Optional[str] = None,
 ) -> Tuple[int, int, str]:
     """Retry uploading all queued local files to Google Drive. Returns (uploaded, remaining, message)."""
@@ -2165,7 +2165,7 @@ def flush_gdrive_queue(
     last_err = ""
     for item in items:
         p = Path(item.get("path", ""))
-        remote = (item.get("remote") or default_remote or "gdrive:KurayamiRec").strip()
+        remote = (item.get("remote") or default_remote or "gdrive:Kurayami").strip()
         if not p.is_file() or p.stat().st_size == 0:
             continue  # drop missing/deleted entries
         ok, msg = move_to_gdrive(p, remote, rclone_bin=rclone_bin)
@@ -2184,7 +2184,7 @@ def flush_gdrive_queue(
 
 def upload_pending_recordings(
     folder_path: Path,
-    remote_dest: str = "gdrive:KurayamiRec",
+    remote_dest: str = "gdrive:Kurayami",
     rclone_bin: Optional[str] = None,
 ) -> Tuple[bool, str]:
     """Move all existing local video clips in folder_path up to Google Drive."""

@@ -1,4 +1,4 @@
-"""Zero-bloat CLI & 1-click preset launcher for KurayamiRec v3.3.
+"""Zero-bloat CLI & 1-click preset launcher for Kurayami v3.3.
 
 Usage:
   python cli_launcher.py                                 # Interactive preset menu
@@ -29,7 +29,7 @@ from recorder_core import (
 
 
 def print_presets(data: dict) -> None:
-    print("\nAvailable KurayamiRec Presets:")
+    print("\nAvailable Kurayami Presets:")
     for key, p in data.get("presets", {}).items():
         res = "Native" if p.get("max_size", 0) == 0 else f"{p['max_size']}px"
         mode = "Headless" if p.get("headless") else "Preview"
@@ -48,7 +48,7 @@ def pick_preset_interactive(data: dict) -> str:
         print("Error: No presets found in presets.json.")
         sys.exit(1)
 
-    print("\n=== KurayamiRec v3.3 — Zero-Bloat Preset Launcher ===")
+    print("\n=== Kurayami v3.3 — Zero-Bloat Preset Launcher ===")
     for idx, (key, p) in enumerate(presets, start=1):
         res = "Native" if p.get("max_size", 0) == 0 else f"{p['max_size']}px"
         mode = "Headless (0% CPU)" if p.get("headless") else "Live Preview"
@@ -73,7 +73,7 @@ def pick_preset_interactive(data: dict) -> str:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="KurayamiRec v3.3 Zero-Bloat CLI Launcher")
+    parser = argparse.ArgumentParser(description="Kurayami v3.3 Zero-Bloat CLI Launcher")
     parser.add_argument("--preset", help="Preset key from presets.json")
     parser.add_argument("--list", action="store_true", help="List presets and exit")
     parser.add_argument("--serial", default="", help="Specific ADB device serial")

@@ -1,4 +1,4 @@
-"""KurayamiRec v3.3 — Monochrome Studio Console (Tkinter, zero pip installs).
+"""Kurayami v3.3 — Monochrome Studio Console (Tkinter, zero pip installs).
 
 Single-window studio shell with live Dark / Light monochrome themes and three views:
 - Recorder: USB & wireless ADB discovery, quality presets, encoding grid, collapsible
@@ -257,17 +257,17 @@ class WindowsHotkeyListener:
             self._running = False
 
 
-class KurayamiRecApp(tk.Tk):
+class KurayamiApp(tk.Tk):
     def __init__(self) -> None:
         if os.name == "nt":
             try:
                 ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(
-                    "KurayamiRec.StudioConsole.3"
+                    "Kurayami.StudioConsole.3"
                 )
             except Exception:
                 pass
         super().__init__()
-        self.title("KurayamiRec v3.3 — Studio Console")
+        self.title("Kurayami v3.3 — Studio Console")
         self._app_icon_photo: Optional[tk.PhotoImage] = None
         self._brand_icon_photo: Optional[tk.PhotoImage] = None
         self._load_app_icons()
@@ -331,8 +331,8 @@ class KurayamiRecApp(tk.Tk):
         self._ed_wave_photo: Optional[tk.PhotoImage] = None
         self._ed_preview_job: Optional[str] = None
         self._ed_preview_seq: int = 0
-        self._ed_preview_png = Path(tempfile.gettempdir()) / "kurayamirec_live_preview.png"
-        self._ed_wave_png = Path(tempfile.gettempdir()) / "kurayamirec_waveform.png"
+        self._ed_preview_png = Path(tempfile.gettempdir()) / "kurayami_live_preview.png"
+        self._ed_wave_png = Path(tempfile.gettempdir()) / "kurayami_waveform.png"
 
         self.hotkey_listener = WindowsHotkeyListener(
             on_f9=lambda: self.after(0, self._hotkey_f9_triggered),
@@ -978,7 +978,7 @@ class KurayamiRecApp(tk.Tk):
         self.var_stay_awake = tk.BooleanVar(value=True)
         self.var_gdrive_move = tk.BooleanVar(value=False)
         self.var_gdrive_remote = tk.StringVar(
-            value=self.presets_data.get("gdrive_remote", "gdrive:KurayamiRec")
+            value=self.presets_data.get("gdrive_remote", "gdrive:Kurayami")
         )
         default_out = str((BASE_DIR / self.presets_data.get("output_dir", "recordings")).resolve())
         self.var_out_dir = tk.StringVar(value=default_out)
@@ -1120,7 +1120,7 @@ class KurayamiRecApp(tk.Tk):
 
         self._make_label(
             left,
-            text="KurayamiRec",
+            text="Kurayami",
             bg_key="chrome",
             fg_key="text_primary",
             size=11,
@@ -2299,7 +2299,7 @@ class KurayamiRecApp(tk.Tk):
         sc_row.pack(fill="x")
         self.lbl_guide_shortcut_status = self._make_label(
             sc_row,
-            text="Pin KurayamiRec to your Windows Desktop for one-click launching",
+            text="Pin Kurayami to your Windows Desktop for one-click launching",
             bg_key="card",
             fg_key="text_secondary",
             size=9,
@@ -2420,7 +2420,7 @@ class KurayamiRecApp(tk.Tk):
         self._paint_guide_rows()
 
     def _guide_make_shortcut(self) -> None:
-        ok, msg = create_desktop_shortcut(BASE_DIR, "KurayamiRec")
+        ok, msg = create_desktop_shortcut(BASE_DIR, "Kurayami")
         self._guide_shortcut_tone = "positive" if ok else "danger"
         self.lbl_guide_shortcut_status.configure(text=msg)
         self._set_label_fg(self.lbl_guide_shortcut_status, self._guide_shortcut_tone)
@@ -2944,7 +2944,7 @@ class KurayamiRecApp(tk.Tk):
 
     def _upload_existing_clips(self) -> None:
         folder = Path(self.var_out_dir.get().strip() or str(BASE_DIR / "recordings"))
-        remote = self.var_gdrive_remote.get().strip() or "gdrive:KurayamiRec"
+        remote = self.var_gdrive_remote.get().strip() or "gdrive:Kurayami"
         queue_path = folder / GDRIVE_QUEUE_FILENAME
         self._set_btn_state(self.btn_upload_all, "disabled", "Uploading...")
         self._log(f"Flushing Google Drive queue and pending clips from {folder} to {remote}...")
@@ -2972,7 +2972,7 @@ class KurayamiRecApp(tk.Tk):
             messagebox.showwarning("Google Drive Upload", msg)
 
     def _open_gdrive_folder(self) -> None:
-        remote = self.var_gdrive_remote.get().strip() or "gdrive:KurayamiRec"
+        remote = self.var_gdrive_remote.get().strip() or "gdrive:Kurayami"
         self._log(f"Fetching Google Drive link for {remote}...")
 
         def _worker() -> None:
@@ -3099,7 +3099,7 @@ class KurayamiRecApp(tk.Tk):
         self.var_stay_awake.set(bool(p.get("stay_awake", True)))
         if p.get("gdrive_auto_move"):
             self.var_gdrive_move.set(True)
-        self.var_gdrive_remote.set(p.get("gdrive_remote", "gdrive:KurayamiRec"))
+        self.var_gdrive_remote.set(p.get("gdrive_remote", "gdrive:Kurayami"))
 
     def _effective_connection_mode(self) -> str:
         serial = self._selected_serial()
@@ -3141,7 +3141,7 @@ class KurayamiRecApp(tk.Tk):
             turn_screen_off=bool(self.var_screen_off.get()),
             stay_awake=bool(self.var_stay_awake.get()),
             gdrive_auto_move=bool(self.var_gdrive_move.get()),
-            gdrive_remote=self.var_gdrive_remote.get().strip() or "gdrive:KurayamiRec",
+            gdrive_remote=self.var_gdrive_remote.get().strip() or "gdrive:Kurayami",
             device_serial=self._selected_serial(),
         )
         cfg.validate()
@@ -3925,7 +3925,7 @@ class KurayamiRecApp(tk.Tk):
         if not target.is_file():
             messagebox.showinfo("No Export Found", "Export a video first before uploading.")
             return
-        remote = self.var_gdrive_remote.get().strip() or "gdrive:KurayamiRec"
+        remote = self.var_gdrive_remote.get().strip() or "gdrive:Kurayami"
         self._set_btn_state(self.btn_ed_gdrive, "disabled", "Uploading...")
         self._ed_log(f"Uploading {target.name} to {remote}...")
 
@@ -3946,20 +3946,20 @@ class KurayamiRecApp(tk.Tk):
 
     def _load_app_icons(self) -> None:
         if os.name == "nt":
-            ico = find_asset("assets/kurayamirec.ico")
+            ico = find_asset("assets/kurayami.ico")
             if ico is not None:
                 try:
                     self.iconbitmap(default=str(ico))
                 except Exception:
                     pass
-        png = find_asset("assets/kurayamirec.png")
+        png = find_asset("assets/kurayami.png")
         if png is not None:
             try:
                 self._app_icon_photo = tk.PhotoImage(file=str(png))
                 self.iconphoto(True, self._app_icon_photo)
             except Exception:
                 pass
-        brand_png = find_asset("assets/kurayamirec_24.png")
+        brand_png = find_asset("assets/kurayami_24.png")
         if brand_png is not None:
             try:
                 self._brand_icon_photo = tk.PhotoImage(file=str(brand_png))
@@ -3976,5 +3976,5 @@ class KurayamiRecApp(tk.Tk):
 
 
 if __name__ == "__main__":
-    app = KurayamiRecApp()
+    app = KurayamiApp()
     app.mainloop()

@@ -1,6 +1,6 @@
 @echo off
 setlocal EnableDelayedExpansion
-title KurayamiRec - One-Time Google Drive Login (rclone)
+title Kurayami - One-Time Google Drive Login (rclone)
 cd /d "%~dp0"
 
 set "RCLONE_EXE="
@@ -39,8 +39,8 @@ if errorlevel 1 (
 )
 
 echo.
-echo [3/4] Creating "KurayamiRec" folder in your Google Drive...
-"%RCLONE_EXE%" mkdir gdrive:KurayamiRec
+echo [3/4] Creating "Kurayami" folder in your Google Drive...
+"%RCLONE_EXE%" mkdir gdrive:Kurayami
 if errorlevel 1 (
     echo [ERROR] Could not connect to Google Drive. Please run Setup_GDrive.bat again.
     pause
@@ -49,16 +49,16 @@ if errorlevel 1 (
 
 echo [4/4] Fetching your Google Drive folder link...
 set "GDRIVE_URL=https://drive.google.com/drive/my-drive"
-for /f "usebackq delims=" %%U in (`powershell -NoProfile -ExecutionPolicy Bypass -Command "$raw = & '%RCLONE_EXE%' lsjson --stat 'gdrive:KurayamiRec' 2>$null; if ($raw) { $j = $raw | ConvertFrom-Json; if ($j.ID) { Write-Output ('https://drive.google.com/drive/folders/' + $j.ID) } }"`) do (
+for /f "usebackq delims=" %%U in (`powershell -NoProfile -ExecutionPolicy Bypass -Command "$raw = & '%RCLONE_EXE%' lsjson --stat 'gdrive:Kurayami' 2>$null; if ($raw) { $j = $raw | ConvertFrom-Json; if ($j.ID) { Write-Output ('https://drive.google.com/drive/folders/' + $j.ID) } }"`) do (
     set "GDRIVE_URL=%%U"
 )
 
 echo.
 echo ================================================================
 echo  Google Drive is READY!
-echo  Folder: gdrive:KurayamiRec
+echo  Folder: gdrive:Kurayami
 echo  Link:   !GDRIVE_URL!
 echo ================================================================
 echo.
-echo You can now tick "Use Google Drive Only" or click "Upload Clips" in KurayamiRec.
+echo You can now tick "Use Google Drive Only" or click "Upload Clips" in Kurayami.
 pause

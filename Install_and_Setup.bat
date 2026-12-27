@@ -1,18 +1,18 @@
 @echo off
 setlocal EnableDelayedExpansion
-title KurayamiRec - 1-Click Easy Installer & Setup
+title Kurayami - 1-Click Easy Installer & Setup
 cd /d "%~dp0"
 
 echo ================================================================
-echo   KurayamiRec - Easy Installer ^& Setup (Windows 10/11)
+echo   Kurayami - Easy Installer ^& Setup (Windows 10/11)
 echo ================================================================
 echo.
 
 :: ---- Step 1: Check Standalone EXE or Python 3 ----
 set "USE_EXE=0"
-if exist "%~dp0KurayamiRec.exe" (
+if exist "%~dp0Kurayami.exe" (
     set "USE_EXE=1"
-    echo [1/4] Standalone KurayamiRec.exe detected ^(no Python needed!^)
+    echo [1/4] Standalone Kurayami.exe detected ^(no Python needed!^)
 ) else (
     echo [1/4] Checking Python 3...
     where python >nul 2>nul
@@ -62,7 +62,7 @@ if defined SCRCPY_FOUND (
     powershell -NoProfile -ExecutionPolicy Bypass -Command ^
         "$ErrorActionPreference='Stop'; " ^
         "[Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12; " ^
-        "$rel = Invoke-RestMethod -Uri 'https://api.github.com/repos/Genymobile/scrcpy/releases/latest' -Headers @{'User-Agent'='KurayamiRec-Setup'}; " ^
+        "$rel = Invoke-RestMethod -Uri 'https://api.github.com/repos/Genymobile/scrcpy/releases/latest' -Headers @{'User-Agent'='Kurayami-Setup'}; " ^
         "$asset = $rel.assets | Where-Object { $_.name -match 'win64.*\.zip$' } | Select-Object -First 1; " ^
         "if (-not $asset) { throw 'Could not find scrcpy win64 zip in latest release.' }; " ^
         "$zip = Join-Path $env:TEMP 'scrcpy-win64.zip'; " ^
@@ -107,19 +107,19 @@ if %errorlevel% equ 0 (
 echo.
 echo [4/4] Creating Desktop shortcut...
 if "!USE_EXE!"=="1" (
-    set "SC_TARGET=%~dp0KurayamiRec.exe"
+    set "SC_TARGET=%~dp0Kurayami.exe"
 ) else (
     set "SC_TARGET=%~dp0Launch_GUI.bat"
 )
 powershell -NoProfile -ExecutionPolicy Bypass -Command ^
     "$ws = New-Object -ComObject WScript.Shell; " ^
-    "$lnk = Join-Path ([Environment]::GetFolderPath('Desktop')) 'KurayamiRec.lnk'; " ^
+    "$lnk = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Kurayami.lnk'; " ^
     "$sc = $ws.CreateShortcut($lnk); " ^
     "$sc.TargetPath = '!SC_TARGET!'; " ^
     "$sc.WorkingDirectory = '%~dp0'; " ^
-    "$ico = Join-Path '%~dp0' 'assets\kurayamirec.ico'; " ^
+    "$ico = Join-Path '%~dp0' 'assets\kurayami.ico'; " ^
     "if (Test-Path $ico) { $sc.IconLocation = ($ico + ',0') } elseif ('!USE_EXE!' -eq '1') { $sc.IconLocation = ('!SC_TARGET!' + ',0') }; " ^
-    "$sc.Description = 'KurayamiRec - Android Screen & Audio Recorder'; " ^
+    "$sc.Description = 'Kurayami - Android Screen & Audio Recorder'; " ^
     "$sc.Save(); " ^
     "Write-Host ('      Desktop shortcut created: ' + $lnk)"
 
@@ -135,11 +135,11 @@ if /i "!DO_GD!"=="Y" (
 )
 
 echo.
-set /p "LAUNCH_NOW=Launch KurayamiRec now? (Y/N, default Y): "
+set /p "LAUNCH_NOW=Launch Kurayami now? (Y/N, default Y): "
 if /i "!LAUNCH_NOW!"=="" set "LAUNCH_NOW=Y"
 if /i "!LAUNCH_NOW!"=="Y" (
     if "!USE_EXE!"=="1" (
-        start "" "%~dp0KurayamiRec.exe"
+        start "" "%~dp0Kurayami.exe"
     ) else (
         call "%~dp0Launch_GUI.bat"
     )
